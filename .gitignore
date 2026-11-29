@@ -1,0 +1,4 @@
+*.tmp
+raw_archive/
+history_archive/
+.backup_state.json
