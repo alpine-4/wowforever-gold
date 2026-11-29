@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.tmp
+out/
+.DS_Store
+/WoWForever_Gold.xlsx

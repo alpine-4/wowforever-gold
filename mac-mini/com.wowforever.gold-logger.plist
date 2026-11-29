@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Installed by mac-mini/install.sh (it replaces __HOME__). Runs the logger every 10 minutes. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.wowforever.gold-logger</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>__HOME__/wowforever-gold/mac-mini/run_logger.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>REPO_DIR</key>
+    <string>__HOME__/wowforever-gold</string>
+    <key>DATA_DIR</key>
+    <string>__HOME__/wowforever-gold-data</string>
+  </dict>
+  <key>StartInterval</key>
+  <integer>600</integer>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/wowforever-gold-logger.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/wowforever-gold-logger.log</string>
+</dict>
+</plist>

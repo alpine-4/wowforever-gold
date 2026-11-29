@@ -1,0 +1,57 @@
+name: Price snapshots (fallback runner)
+
+# FALLBACK ONLY. The Mac mini is the primary logger (mac-mini/run_logger.sh).
+# Don't run both on a schedule: each force-pushes the `data` branch.
+# To switch to GitHub-hosted logging, uncomment `schedule` and stop the Mac mini job.
+# Note: GitHub starts only some scheduled runs, so ask every 5 minutes; TSM replaces
+# the realm file every 3-9 hours, so one started run per window catches it.
+on:
+  # schedule:
+  #   - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: snapshot
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get the saved data (fail rather than start over if it exists but can't be fetched)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          if git ls-remote --exit-code --heads "$URL" data >/dev/null; then
+            git clone --quiet --depth 1 --branch data "$URL" data
+          else
+            mkdir -p data
+          fi
+
+      - name: Fetch new snapshots
+        id: fetch
+        run: python3 logger/tsm_logger.py fetch --data-dir data
+
+      - name: Publish
+        if: steps.fetch.outputs.changed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd data
+          [ -d .git ] || git init --quiet -b data
+          git add -A
+          MSG="Snapshots as of $(date -u +%Y-%m-%dT%H:%MZ)"
+          # keep the data branch at one commit (amend), same as the Mac mini runner
+          if git rev-parse --verify --quiet HEAD >/dev/null; then
+            git -c user.name="snapshot job" -c user.email="actions@users.noreply.github.com" commit --quiet --amend -m "$MSG"
+          else
+            git -c user.name="snapshot job" -c user.email="actions@users.noreply.github.com" commit --quiet -m "$MSG"
+          fi
+          git push --quiet --force \
+            "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" HEAD:data

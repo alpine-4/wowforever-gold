@@ -1,0 +1,78 @@
+type,req_min,req_max,ilvl_approx,material,item_id,chance,min_qty,max_qty,salvager_bonus,source
+Green Armor,1,10,5-15,Strange Dust,10940,0.8,1,2,Y,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Armor,1,10,5-15,Lesser Magic Essence,10938,0.2,1,2,Y,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Weapon,1,10,5-15,Lesser Magic Essence,10938,0.8,1,2,Y,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Green Weapon,1,10,5-15,Strange Dust,10940,0.2,1,2,Y,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Blue,1,10,5-15,Small Glimmering Shard,10978,1.0,1,1,N,"Forever table: rare = shard 100%, ~0.5% Nexus Crystal at 51+"
+Green Armor,11,15,16-20,Strange Dust,10940,0.75,2,3,Y,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Armor,11,15,16-20,Greater Magic Essence,10939,0.2,1,2,Y,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Armor,11,15,16-20,Small Glimmering Shard,10978,0.05,1,1,N,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Weapon,11,15,16-20,Greater Magic Essence,10939,0.75,1,2,Y,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Green Weapon,11,15,16-20,Strange Dust,10940,0.2,2,3,Y,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Green Weapon,11,15,16-20,Small Glimmering Shard,10978,0.05,1,1,N,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Blue,11,15,16-20,Small Glimmering Shard,10978,1.0,1,1,N,"Forever table: rare = shard 100%, ~0.5% Nexus Crystal at 51+"
+Green Armor,16,20,21-25,Strange Dust,10940,0.75,4,6,Y,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Armor,16,20,21-25,Lesser Astral Essence,10998,0.15,1,2,Y,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Armor,16,20,21-25,Small Glimmering Shard,10978,0.1,1,1,N,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Weapon,16,20,21-25,Lesser Astral Essence,10998,0.75,1,2,Y,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Green Weapon,16,20,21-25,Strange Dust,10940,0.15,4,6,Y,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Green Weapon,16,20,21-25,Small Glimmering Shard,10978,0.1,1,1,N,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Blue,16,20,21-25,Small Glimmering Shard,10978,1.0,1,1,N,"Forever table: rare = shard 100%, ~0.5% Nexus Crystal at 51+"
+Green Armor,21,25,26-30,Soul Dust,11083,0.75,1,2,Y,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Armor,21,25,26-30,Greater Astral Essence,11082,0.2,1,2,Y,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Armor,21,25,26-30,Large Glimmering Shard,11084,0.05,1,1,N,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Weapon,21,25,26-30,Greater Astral Essence,11082,0.75,1,2,Y,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Green Weapon,21,25,26-30,Soul Dust,11083,0.2,1,2,Y,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Green Weapon,21,25,26-30,Large Glimmering Shard,11084,0.05,1,1,N,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Blue,21,25,26-30,Large Glimmering Shard,11084,1.0,1,1,N,"Forever table: rare = shard 100%, ~0.5% Nexus Crystal at 51+"
+Green Armor,26,30,31-35,Soul Dust,11083,0.75,2,5,Y,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Armor,26,30,31-35,Lesser Mystic Essence,11134,0.2,1,2,Y,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Armor,26,30,31-35,Small Glowing Shard,11138,0.05,1,1,N,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Weapon,26,30,31-35,Lesser Mystic Essence,11134,0.75,1,2,Y,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Green Weapon,26,30,31-35,Soul Dust,11083,0.2,2,5,Y,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Green Weapon,26,30,31-35,Small Glowing Shard,11138,0.05,1,1,N,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Blue,26,30,31-35,Small Glowing Shard,11138,1.0,1,1,N,"Forever table: rare = shard 100%, ~0.5% Nexus Crystal at 51+"
+Green Armor,31,35,36-40,Vision Dust,11137,0.75,1,2,Y,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Armor,31,35,36-40,Greater Mystic Essence,11135,0.2,1,2,Y,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Armor,31,35,36-40,Large Glowing Shard,11139,0.05,1,1,N,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Weapon,31,35,36-40,Greater Mystic Essence,11135,0.75,1,2,Y,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Green Weapon,31,35,36-40,Vision Dust,11137,0.2,1,2,Y,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Green Weapon,31,35,36-40,Large Glowing Shard,11139,0.05,1,1,N,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Blue,31,35,36-40,Large Glowing Shard,11139,1.0,1,1,N,"Forever table: rare = shard 100%, ~0.5% Nexus Crystal at 51+"
+Green Armor,36,40,41-45,Vision Dust,11137,0.75,2,5,Y,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Armor,36,40,41-45,Lesser Nether Essence,11174,0.2,1,2,Y,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Armor,36,40,41-45,Small Radiant Shard,11177,0.05,1,1,N,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Weapon,36,40,41-45,Lesser Nether Essence,11174,0.75,1,2,Y,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Green Weapon,36,40,41-45,Vision Dust,11137,0.2,2,5,Y,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Green Weapon,36,40,41-45,Small Radiant Shard,11177,0.05,1,1,N,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Blue,36,40,41-45,Small Radiant Shard,11177,1.0,1,1,N,"Forever table: rare = shard 100%, ~0.5% Nexus Crystal at 51+"
+Green Armor,41,45,46-50,Dream Dust,11176,0.75,1,2,Y,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Armor,41,45,46-50,Greater Nether Essence,11175,0.2,1,2,Y,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Armor,41,45,46-50,Large Radiant Shard,11178,0.05,1,1,N,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Weapon,41,45,46-50,Greater Nether Essence,11175,0.75,1,2,Y,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Green Weapon,41,45,46-50,Dream Dust,11176,0.2,1,2,Y,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Green Weapon,41,45,46-50,Large Radiant Shard,11178,0.05,1,1,N,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Blue,41,45,46-50,Large Radiant Shard,11178,1.0,1,1,N,"Forever table: rare = shard 100%, ~0.5% Nexus Crystal at 51+"
+Green Armor,46,50,51-55,Dream Dust,11176,0.75,2,5,Y,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Armor,46,50,51-55,Lesser Eternal Essence,16202,0.2,1,2,Y,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Armor,46,50,51-55,Small Brilliant Shard,14343,0.05,1,1,N,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Weapon,46,50,51-55,Lesser Eternal Essence,16202,0.75,1,2,Y,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Green Weapon,46,50,51-55,Dream Dust,11176,0.2,2,5,Y,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Green Weapon,46,50,51-55,Small Brilliant Shard,14343,0.05,1,1,N,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Blue,46,50,51-55,Small Brilliant Shard,14343,1.0,1,1,N,"Forever table: rare = shard 100%, ~0.5% Nexus Crystal at 51+"
+Green Armor,51,55,56-60,Illusion Dust,16204,0.75,1,2,Y,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Armor,51,55,56-60,Greater Eternal Essence,16203,0.2,1,2,Y,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Armor,51,55,56-60,Large Brilliant Shard,14344,0.05,1,1,N,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Weapon,51,55,56-60,Greater Eternal Essence,16203,0.75,1,2,Y,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Green Weapon,51,55,56-60,Illusion Dust,16204,0.2,1,2,Y,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Green Weapon,51,55,56-60,Large Brilliant Shard,14344,0.05,1,1,N,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Blue,51,55,56-60,Large Brilliant Shard,14344,0.995,1,1,N,"Forever table: rare = shard 100%, ~0.5% Nexus Crystal at 51+"
+Blue,51,55,56-60,Nexus Crystal,20725,0.005,1,1,N,"Forever table: rare = shard 100%, ~0.5% Nexus Crystal at 51+"
+Green Armor,56,60,61-65,Illusion Dust,16204,0.75,2,5,Y,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Armor,56,60,61-65,Greater Eternal Essence,16203,0.2,2,3,Y,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Armor,56,60,61-65,Large Brilliant Shard,14344,0.05,1,1,N,Forever table (wow-professions.com); armor brackets 21-60 match the original Salvager sheet
+Green Weapon,56,60,61-65,Greater Eternal Essence,16203,0.75,2,3,Y,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Green Weapon,56,60,61-65,Illusion Dust,16204,0.2,2,5,Y,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Green Weapon,56,60,61-65,Large Brilliant Shard,14344,0.05,1,1,N,"Forever table; weapon chances = armor chances swapped (Classic rule), not yet tested in Forever"
+Blue,56,60,61-65,Large Brilliant Shard,14344,0.995,1,1,N,"Forever table: rare = shard 100%, ~0.5% Nexus Crystal at 51+"
+Blue,56,60,61-65,Nexus Crystal,20725,0.005,1,1,N,"Forever table: rare = shard 100%, ~0.5% Nexus Crystal at 51+"

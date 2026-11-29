@@ -1,0 +1,86 @@
+item_id,name,category
+2770,Copper Ore,Ore
+2771,Tin Ore,Ore
+2775,Silver Ore,Ore
+2772,Iron Ore,Ore
+2776,Gold Ore,Ore
+3858,Mithril Ore,Ore
+7911,Truesilver Ore,Ore
+10620,Thorium Ore,Ore
+2840,Copper Bar,Bar
+3576,Tin Bar,Bar
+2841,Bronze Bar,Bar
+2842,Silver Bar,Bar
+3575,Iron Bar,Bar
+3577,Gold Bar,Bar
+3859,Steel Bar,Bar
+3860,Mithril Bar,Bar
+6037,Truesilver Bar,Bar
+12359,Thorium Bar,Bar
+2835,Rough Stone,Stone
+2836,Coarse Stone,Stone
+2838,Heavy Stone,Stone
+7912,Solid Stone,Stone
+12365,Dense Stone,Stone
+3857,Coal,Stone
+774,Malachite,Gem
+818,Tigerseye,Gem
+1210,Shadowgem,Gem
+1206,Moss Agate,Gem
+1705,Lesser Moonstone,Gem
+1529,Jade,Gem
+3864,Citrine,Gem
+7909,Aquamarine,Gem
+2862,Rough Sharpening Stone,Blacksmithing
+3239,Rough Weightstone,Blacksmithing
+3470,Rough Grinding Stone,Blacksmithing
+2863,Coarse Sharpening Stone,Blacksmithing
+3240,Coarse Weightstone,Blacksmithing
+3478,Coarse Grinding Stone,Blacksmithing
+2871,Heavy Sharpening Stone,Blacksmithing
+3241,Heavy Weightstone,Blacksmithing
+3486,Heavy Grinding Stone,Blacksmithing
+2880,Weak Flux,Blacksmithing
+2589,Linen Cloth,Cloth
+2592,Wool Cloth,Cloth
+10940,Strange Dust,Enchanting
+11083,Soul Dust,Enchanting
+11137,Vision Dust,Enchanting
+11176,Dream Dust,Enchanting
+16204,Illusion Dust,Enchanting
+10938,Lesser Magic Essence,Enchanting
+10939,Greater Magic Essence,Enchanting
+10998,Lesser Astral Essence,Enchanting
+11082,Greater Astral Essence,Enchanting
+11134,Lesser Mystic Essence,Enchanting
+11135,Greater Mystic Essence,Enchanting
+11174,Lesser Nether Essence,Enchanting
+11175,Greater Nether Essence,Enchanting
+16202,Lesser Eternal Essence,Enchanting
+16203,Greater Eternal Essence,Enchanting
+10978,Small Glimmering Shard,Enchanting
+11084,Large Glimmering Shard,Enchanting
+11138,Small Glowing Shard,Enchanting
+11139,Large Glowing Shard,Enchanting
+11177,Small Radiant Shard,Enchanting
+11178,Large Radiant Shard,Enchanting
+14343,Small Brilliant Shard,Enchanting
+14344,Large Brilliant Shard,Enchanting
+20725,Nexus Crystal,Enchanting
+6291,Raw Brilliant Smallfish,Fish
+6289,Raw Longjaw Mud Snapper,Fish
+6303,Raw Slitherskin Mackerel,Fish
+6308,Raw Bristle Whisker Catfish,Fish
+6362,Raw Rockscale Cod,Fish
+4603,Raw Spotted Yellowtail,Fish
+8365,Raw Mithril Head Trout,Fish
+6358,Oily Blackmouth,Fish
+6359,Firefin Snapper,Fish
+6522,Deviate Fish,Fish
+13422,Stonescale Eel,Fish
+6290,Brilliant Smallfish,Cooking
+4592,Longjaw Mud Snapper,Cooking
+4593,Bristle Whisker Catfish,Cooking
+4594,Rockscale Cod,Cooking
+6887,Spotted Yellowtail,Cooking
+8364,Mithril Head Trout,Cooking

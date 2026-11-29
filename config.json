@@ -1,0 +1,12 @@
+{
+  "_comment": "Edit these, then run the logger. Prices come from TradeSkillMaster's free public files (https://tradeskillmaster.com/public-data).",
+  "game": "forever",
+  "region": "us",
+  "auction_house": "pvp-alliance",
+  "timezone": "America/New_York",
+  "history_keep_days": 365,
+  "raw_keep_days": 45,
+  "github_owner": "alpine-4",
+  "github_repo": "wowforever-gold",
+  "data_branch": "data"
+}

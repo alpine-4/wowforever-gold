@@ -1,0 +1,24 @@
+profession,recipe,skill,output_id,output_qty,reagent1_id,reagent1_qty,reagent2_id,reagent2_qty,note
+Mining,Smelt Copper,1,2840,1,2770,1,,,
+Mining,Smelt Tin,65,3576,1,2771,1,,,
+Mining,Smelt Bronze,65,2841,2,2840,1,3576,1,1 Copper Bar + 1 Tin Bar makes 2 Bronze
+Mining,Ore to Bronze (both smelts),65,2841,2,2770,1,2771,1,"Your farmed copper + tin ore, all the way to bronze"
+Mining,Smelt Silver,75,2842,1,2775,1,,,
+Mining,Smelt Iron,125,3575,1,2772,1,,,
+Mining,Smelt Gold,155,3577,1,2776,1,,,
+Mining,Smelt Steel,165,3859,1,3575,1,3857,1,
+Mining,Smelt Mithril,175,3860,1,3858,1,,,
+Blacksmithing,Rough Sharpening Stone,1,2862,1,2835,1,,,
+Blacksmithing,Rough Weightstone,25,3239,1,2835,1,2589,1,
+Blacksmithing,Rough Grinding Stone,25,3470,1,2835,2,,,
+Blacksmithing,Coarse Sharpening Stone,65,2863,1,2836,1,,,
+Blacksmithing,Coarse Weightstone,65,3240,1,2836,1,2592,1,
+Blacksmithing,Coarse Grinding Stone,75,3478,1,2836,2,,,
+Blacksmithing,Heavy Sharpening Stone,125,2871,1,2838,1,,,
+Blacksmithing,Heavy Weightstone,125,3241,1,2838,1,2592,1,Reagents from Classic; confirm in-game
+Blacksmithing,Heavy Grinding Stone,125,3486,1,2838,3,,,
+Cooking,Brilliant Smallfish,1,6290,1,6291,1,,,
+Cooking,Longjaw Mud Snapper,50,4592,1,6289,1,,,
+Cooking,Bristle Whisker Catfish,100,4593,1,6308,1,,,
+Cooking,Rockscale Cod,175,4594,1,6362,1,,,
+Cooking,Mithril Head Trout,175,8364,1,8365,1,,,
