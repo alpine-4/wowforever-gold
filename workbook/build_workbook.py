@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Build WoWForever_Gold.xlsx: price trends, timing heatmaps, disenchant and crafting profit.
 
-    pip3 install openpyxl
-    python3 workbook/build_workbook.py --history ~/wowforever-gold-data/history.csv --out WoWForever_Gold.xlsx
+    /usr/bin/python3 -m pip install --user openpyxl
+    /usr/bin/python3 workbook/build_workbook.py --history ~/wowforever-gold-data/history.csv --out WoWForever_Gold.xlsx
+
+Use the macOS system Python (/usr/bin/python3): with Homebrew installed, plain python3/pip3
+are Homebrew's Python, which refuses `pip install --user` and won't see openpyxl.
 
 --history  history.csv written by logger/tsm_logger.py. Its rows become the cached data
            in the Data sheet; Excel replaces them on Data > Refresh All.

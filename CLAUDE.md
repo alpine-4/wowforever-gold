@@ -97,8 +97,14 @@ bash mac-mini/run_logger.sh                                              # fetch
 bash mac-mini/install.sh                                                 # install launchd job
 tail -f ~/Library/Logs/wowforever-gold-logger.log
 launchctl print gui/$(id -u)/com.wowforever.gold-logger | head -30
-python3 workbook/build_workbook.py --history ~/wowforever-gold-data/history.csv --out ~/Desktop/WoWForever_Gold.xlsx
+/usr/bin/python3 -m pip install --user openpyxl                         # one time
+/usr/bin/python3 workbook/build_workbook.py --history ~/wowforever-gold-data/history.csv --out ~/Desktop/WoWForever_Gold.xlsx
 ```
+
+On this Mac mini plain `python3`/`pip3` are Homebrew's Python 3.14, which refuses `pip install
+--user`; openpyxl is installed for the system Python (`/usr/bin/python3`, 3.9), so always run
+the workbook builder with `/usr/bin/python3`. The logger is standard library only and runs
+under either.
 
 Raw snapshots stay 45 days (`raw_keep_days`), so `rebuild` can backfill a new watchlist item
 for up to 45 days. History keeps 365 days.

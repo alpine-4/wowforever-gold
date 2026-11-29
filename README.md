@@ -22,8 +22,13 @@ python3 logger/tsm_logger.py fetch --data-dir ~/wowforever-gold-data
 gh auth login && gh auth setup-git
 bash mac-mini/run_logger.sh        # first publish
 bash mac-mini/install.sh           # every 10 minutes from now on
-pip3 install --user openpyxl
-python3 workbook/build_workbook.py --history ~/wowforever-gold-data/history.csv --out WoWForever_Gold.xlsx
+/usr/bin/python3 -m pip install --user openpyxl
+/usr/bin/python3 workbook/build_workbook.py --history ~/wowforever-gold-data/history.csv --out WoWForever_Gold.xlsx
 ```
+
+The workbook builder needs openpyxl, so install it into the macOS system Python
+(`/usr/bin/python3`, the same one the logger uses) and run the builder with that Python too.
+On a Mac with Homebrew, plain `python3` and `pip3` are usually Homebrew's Python, which
+refuses `pip install --user` and won't see a package installed for the system Python.
 
 Prices from [TradeSkillMaster](https://www.tradeskillmaster.com) public data.
