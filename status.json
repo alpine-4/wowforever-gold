@@ -1,0 +1,14 @@
+{
+  "checked_at_utc": "2026-12-05T11:00:19Z",
+  "auction_house": "pvp-alliance",
+  "region": "us",
+  "realm_snapshots": 49,
+  "region_snapshots": 6,
+  "realm_snapshots_archived": 0,
+  "history_window_days": 90,
+  "history_archive_months": null,
+  "latest_realm_snapshot_utc": "2026-12-05T10:04:37Z",
+  "latest_region_snapshot_utc": "2026-12-04T08:55:23Z",
+  "median_hours_between_realm_snapshots": 3.0,
+  "errors": []
+}
