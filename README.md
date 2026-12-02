@@ -72,3 +72,5 @@ from the saved snapshots.
 
 Prices from [TradeSkillMaster](https://www.tradeskillmaster.com) public data. News from Blizzard's
 forums and Wowhead's public feeds.
+
+<a href="https://foreverdb.net">Data from ForeverDB.net</a>
