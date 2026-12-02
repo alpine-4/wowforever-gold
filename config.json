@@ -4,9 +4,10 @@
   "region": "us",
   "auction_house": "pvp-alliance",
   "timezone": "America/New_York",
-  "history_keep_days": 365,
+  "history_window_days": 90,
   "raw_keep_days": 45,
   "github_owner": "alpine-4",
   "github_repo": "wowforever-gold",
-  "data_branch": "data"
+  "data_branch": "data",
+  "_retention": "history.csv and raw/ (what GitHub and Excel get) are rolling windows: history_window_days and raw_keep_days. Nothing is deleted: older rows go to history_archive/ and older snapshots to raw_archive/ in the data dir (not published), and `backup` copies them to the NAS."
 }

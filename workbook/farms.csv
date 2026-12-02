@@ -1,0 +1,27 @@
+route_id,zone,route,control,mob_min,mob_max,mailbox,mail_min,notes
+ELW,Elwynn Forest,Fargodeep Mine and Jasperlode Mine,Alliance,5,10,Goldshire,2,Starter zone. Kobolds drop linen; Forever adds Poor Copper Veins in starter zones.
+LOCH,Loch Modan,Hillsides and Stonewrought Dam loop,Alliance,10,18,Thelsamar,2,Lots of copper and tin on the hills. Troggs drop little cloth.
+WEST,Westfall,Moonbrook and Jangolode Mine,Alliance,10,20,Sentinel Hill,3,Defias drop linen and some wool. Jangolode Mine has copper.
+DARK,Darkshore,Coast north of Auberdine,Alliance,11,20,Auberdine,3,Furbolgs and naga drop linen and a little wool.
+RED,Redridge Mountains,Render's Valley and Alther's Mill,Alliance,18,25,Lakeshire,3,Blackrock orcs drop wool. Tin and silver along the ridges.
+DUSK,Duskwood,Raven Hill and the Tranquil Gardens,Alliance,20,28,Darkshire,4,Skeletons and Defias drop wool. Tin and silver in the hills.
+WET,Wetlands,Dun Modr and Dragonmaw loop,Alliance,21,28,Menethil Harbor,5,Guides rate it the best Alliance tin zone. Dragonmaw orcs drop wool. Incendicite in Thelgen Rock.
+WETF,Wetlands,Menethil coast fishing schools,Alliance,20,25,Menethil Harbor,2,Oily Blackmouth and Firefin Snapper schools along the coast. Fishing skill is approximate.
+HILL,Hillsbrad Foothills,Hillsbrad Fields farmers,Contested,20,26,Southshore,4,Farmers and peasants drop lots of wool. Tarren Mill (Horde) is close; expect PvP.
+ASH,Ashenvale,Astranaar to Thistlefur Village,Contested,20,28,Astranaar,3,Thistlefur furbolgs drop wool. Splintertree Post (Horde) is to the east.
+STON,Stonetalon Mountains,Windshear Crag (Venture Co.),Contested,19,27,Stonetalon Peak (verify mailbox),6,Venture Co. goblins drop wool and linen. Sun Rock Retreat (Horde) is nearby.
+NEED,Thousand Needles,Shimmering Flats and Highperch,Contested,25,34,Mirage Raceway (verify mailbox),5,Guides call it the safer iron zone around level 30.
+ARA,Arathi Highlands,Northfold and Witherbark loop,Contested,30,38,Refuge Pointe (verify mailbox),6,"Iron, gold and silver. Syndicate drop silk. Busy PvP zone."
+ALT,Alterac Mountains,Syndicate camps,Contested,30,37,Southshore,6,Syndicate humans drop silk and some mageweave.
+DESO,Desolace,Kodo Graveyard and Thunder Axe Fortress,Contested,30,39,Nijel's Point (verify mailbox),6,Iron and gold. Burning Blade cultists drop silk.
+STV,Stranglethorn Vale,Kurzen camps in the north,Contested,30,38,Booty Bay or Darkshire,10,Kurzen soldiers drop silk. Iron and gold. The busiest PvP zone in the game.
+DUST,Dustwallow Marsh,Around Theramore and Witch Hill,Contested,35,45,Theramore Isle,3,"Iron, gold and mithril right next to an Alliance town."
+BAD,Badlands,Ogre and Dark Iron camps,Contested,35,45,Thelsamar (Loch Modan),10,"Rich in iron, gold and mithril, but far from an Alliance mailbox."
+TAN,Tanaris,Wastewander camps,Contested,40,46,Gadgetzan,3,Gadgetzan has a mailbox and its own neutral auction house. Mithril and truesilver.
+HINT,The Hinterlands,Witherbark trolls and Jintha'Alor,Contested,42,50,Aerie Peak,5,Guides' main mithril and truesilver zone. Trolls drop mageweave.
+SEAR,Searing Gorge,Dark Iron dwarf camps,Contested,43,50,Thorium Point (verify mailbox),8,"Mithril, truesilver and iron. Dark Iron dwarves drop mageweave."
+FEL,Felwood,Deadwood furbolg camps,Contested,48,55,Talonbranch Glade (verify mailbox),6,Furbolgs drop runecloth. Small thorium veins.
+UNG,Un'Goro Crater,Crater rim loop,Contested,48,55,Marshal's Refuge,4,"Thorium nodes everywhere. Mostly beasts, so little cloth."
+WPL,Western Plaguelands,Scourge farms and camps,Contested,51,58,Chillwind Camp (verify mailbox),6,Scourge drop runecloth.
+EPL,Eastern Plaguelands,Scourge and Scarlet camps,Contested,53,60,Light's Hope Chapel,5,Top runecloth farm. Rich thorium in places.
+WIN,Winterspring,Winterfall furbolg camps,Contested,53,60,Everlook,5,Furbolgs drop runecloth. Thorium veins.

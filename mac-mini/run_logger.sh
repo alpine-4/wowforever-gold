@@ -22,9 +22,21 @@ git pull --ff-only --quiet origin main 2>/dev/null || true   # pick up watchlist
 OUT="$("$PY" logger/tsm_logger.py fetch --data-dir "$DATA_DIR" 2>&1)" || STATUS=$? || true
 echo "$(date '+%Y-%m-%d %H:%M:%S') ${OUT//$'\n'/ | }"
 
+# Copy the archive (every snapshot and history row) to the NAS. The command itself runs at most once
+# per 20 hours (and retries hourly if the NAS is unreachable), so this is a no-op on most cycles.
+BOUT="$("$PY" logger/tsm_logger.py backup --data-dir "$DATA_DIR" 2>&1 | grep -v '^changed=')" || true
+[ -n "$BOUT" ] && echo "$(date '+%Y-%m-%d %H:%M:%S') ${BOUT//$'\n'/ | }"
+
 case "$OUT" in
   *changed=1*) ;;
-  *) exit "${STATUS:-0}" ;;
+  *)
+    # Nothing new from TSM. Still publish if history.csv, daily.csv, the market gauges or raw snapshots
+    # have unpublished edits (e.g. after `tsm_logger.py rebuild`). status.json changes every run, so it's ignored.
+    if [ -d "$DATA_DIR/.git" ] && [ -n "$(git -C "$DATA_DIR" status --porcelain -- history.csv daily.csv market.csv movers.csv raw .gitignore 2>/dev/null)" ]; then
+      echo "unpublished history changes in $DATA_DIR; publishing"
+    else
+      exit "${STATUS:-0}"
+    fi ;;
 esac
 
 OWNER="$("$PY" -c "import json;print(json.load(open('config.json'))['github_owner'])")"

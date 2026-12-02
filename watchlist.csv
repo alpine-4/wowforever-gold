@@ -1,86 +1,133 @@
-item_id,name,category
-2770,Copper Ore,Ore
-2771,Tin Ore,Ore
-2775,Silver Ore,Ore
-2772,Iron Ore,Ore
-2776,Gold Ore,Ore
-3858,Mithril Ore,Ore
-7911,Truesilver Ore,Ore
-10620,Thorium Ore,Ore
-2840,Copper Bar,Bar
-3576,Tin Bar,Bar
-2841,Bronze Bar,Bar
-2842,Silver Bar,Bar
-3575,Iron Bar,Bar
-3577,Gold Bar,Bar
-3859,Steel Bar,Bar
-3860,Mithril Bar,Bar
-6037,Truesilver Bar,Bar
-12359,Thorium Bar,Bar
-2835,Rough Stone,Stone
-2836,Coarse Stone,Stone
-2838,Heavy Stone,Stone
-7912,Solid Stone,Stone
-12365,Dense Stone,Stone
-3857,Coal,Stone
-774,Malachite,Gem
-818,Tigerseye,Gem
-1210,Shadowgem,Gem
-1206,Moss Agate,Gem
-1705,Lesser Moonstone,Gem
-1529,Jade,Gem
-3864,Citrine,Gem
-7909,Aquamarine,Gem
-2862,Rough Sharpening Stone,Blacksmithing
-3239,Rough Weightstone,Blacksmithing
-3470,Rough Grinding Stone,Blacksmithing
-2863,Coarse Sharpening Stone,Blacksmithing
-3240,Coarse Weightstone,Blacksmithing
-3478,Coarse Grinding Stone,Blacksmithing
-2871,Heavy Sharpening Stone,Blacksmithing
-3241,Heavy Weightstone,Blacksmithing
-3486,Heavy Grinding Stone,Blacksmithing
-2880,Weak Flux,Blacksmithing
-2589,Linen Cloth,Cloth
-2592,Wool Cloth,Cloth
-10940,Strange Dust,Enchanting
-11083,Soul Dust,Enchanting
-11137,Vision Dust,Enchanting
-11176,Dream Dust,Enchanting
-16204,Illusion Dust,Enchanting
-10938,Lesser Magic Essence,Enchanting
-10939,Greater Magic Essence,Enchanting
-10998,Lesser Astral Essence,Enchanting
-11082,Greater Astral Essence,Enchanting
-11134,Lesser Mystic Essence,Enchanting
-11135,Greater Mystic Essence,Enchanting
-11174,Lesser Nether Essence,Enchanting
-11175,Greater Nether Essence,Enchanting
-16202,Lesser Eternal Essence,Enchanting
-16203,Greater Eternal Essence,Enchanting
-10978,Small Glimmering Shard,Enchanting
-11084,Large Glimmering Shard,Enchanting
-11138,Small Glowing Shard,Enchanting
-11139,Large Glowing Shard,Enchanting
-11177,Small Radiant Shard,Enchanting
-11178,Large Radiant Shard,Enchanting
-14343,Small Brilliant Shard,Enchanting
-14344,Large Brilliant Shard,Enchanting
-20725,Nexus Crystal,Enchanting
-6291,Raw Brilliant Smallfish,Fish
-6289,Raw Longjaw Mud Snapper,Fish
-6303,Raw Slitherskin Mackerel,Fish
-6308,Raw Bristle Whisker Catfish,Fish
-6362,Raw Rockscale Cod,Fish
-4603,Raw Spotted Yellowtail,Fish
-8365,Raw Mithril Head Trout,Fish
-6358,Oily Blackmouth,Fish
-6359,Firefin Snapper,Fish
-6522,Deviate Fish,Fish
-13422,Stonescale Eel,Fish
-6290,Brilliant Smallfish,Cooking
-4592,Longjaw Mud Snapper,Cooking
-4593,Bristle Whisker Catfish,Cooking
-4594,Rockscale Cod,Cooking
-6887,Spotted Yellowtail,Cooking
-8364,Mithril Head Trout,Cooking
+item_id,name,category,use
+2770,Copper Ore,Ore,sell
+2771,Tin Ore,Ore,sell
+2775,Silver Ore,Ore,sell
+2772,Iron Ore,Ore,sell
+2776,Gold Ore,Ore,sell
+3858,Mithril Ore,Ore,sell
+7911,Truesilver Ore,Ore,sell
+10620,Thorium Ore,Ore,sell
+2840,Copper Bar,Bar,sell
+3576,Tin Bar,Bar,sell
+2841,Bronze Bar,Bar,sell
+2842,Silver Bar,Bar,sell
+3575,Iron Bar,Bar,sell
+3577,Gold Bar,Bar,sell
+3859,Steel Bar,Bar,sell
+3860,Mithril Bar,Bar,sell
+6037,Truesilver Bar,Bar,sell
+12359,Thorium Bar,Bar,sell
+2835,Rough Stone,Stone,sell
+2836,Coarse Stone,Stone,sell
+2838,Heavy Stone,Stone,sell
+7912,Solid Stone,Stone,sell
+12365,Dense Stone,Stone,sell
+3857,Coal,Stone,sell
+774,Malachite,Gem,sell
+818,Tigerseye,Gem,sell
+1210,Shadowgem,Gem,sell
+1206,Moss Agate,Gem,sell
+1705,Lesser Moonstone,Gem,sell
+1529,Jade,Gem,sell
+3864,Citrine,Gem,sell
+7909,Aquamarine,Gem,sell
+2862,Rough Sharpening Stone,Blacksmithing,sell
+3239,Rough Weightstone,Blacksmithing,sell
+3470,Rough Grinding Stone,Blacksmithing,sell
+2863,Coarse Sharpening Stone,Blacksmithing,sell
+3240,Coarse Weightstone,Blacksmithing,sell
+3478,Coarse Grinding Stone,Blacksmithing,sell
+2871,Heavy Sharpening Stone,Blacksmithing,sell
+3241,Heavy Weightstone,Blacksmithing,sell
+3486,Heavy Grinding Stone,Blacksmithing,sell
+2880,Weak Flux,Blacksmithing,sell
+2589,Linen Cloth,Cloth,sell
+2592,Wool Cloth,Cloth,sell
+10940,Strange Dust,Enchanting,sell
+11083,Soul Dust,Enchanting,sell
+11137,Vision Dust,Enchanting,sell
+11176,Dream Dust,Enchanting,sell
+16204,Illusion Dust,Enchanting,sell
+10938,Lesser Magic Essence,Enchanting,sell
+10939,Greater Magic Essence,Enchanting,sell
+10998,Lesser Astral Essence,Enchanting,sell
+11082,Greater Astral Essence,Enchanting,sell
+11134,Lesser Mystic Essence,Enchanting,sell
+11135,Greater Mystic Essence,Enchanting,sell
+11174,Lesser Nether Essence,Enchanting,sell
+11175,Greater Nether Essence,Enchanting,sell
+16202,Lesser Eternal Essence,Enchanting,sell
+16203,Greater Eternal Essence,Enchanting,sell
+10978,Small Glimmering Shard,Enchanting,sell
+11084,Large Glimmering Shard,Enchanting,sell
+11138,Small Glowing Shard,Enchanting,sell
+11139,Large Glowing Shard,Enchanting,sell
+11177,Small Radiant Shard,Enchanting,sell
+11178,Large Radiant Shard,Enchanting,sell
+14343,Small Brilliant Shard,Enchanting,sell
+14344,Large Brilliant Shard,Enchanting,sell
+20725,Nexus Crystal,Enchanting,sell
+6291,Raw Brilliant Smallfish,Fish,sell
+6289,Raw Longjaw Mud Snapper,Fish,sell
+6303,Raw Slitherskin Mackerel,Fish,sell
+6308,Raw Bristle Whisker Catfish,Fish,sell
+6362,Raw Rockscale Cod,Fish,sell
+4603,Raw Spotted Yellowtail,Fish,sell
+8365,Raw Mithril Head Trout,Fish,sell
+6358,Oily Blackmouth,Fish,sell
+6359,Firefin Snapper,Fish,sell
+6522,Deviate Fish,Fish,sell
+13422,Stonescale Eel,Fish,sell
+6290,Brilliant Smallfish,Cooking,sell
+4592,Longjaw Mud Snapper,Cooking,sell
+4593,Bristle Whisker Catfish,Cooking,sell
+4594,Rockscale Cod,Cooking,sell
+6887,Spotted Yellowtail,Cooking,sell
+8364,Mithril Head Trout,Cooking,sell
+4306,Silk Cloth,Cloth,sell
+4338,Mageweave Cloth,Cloth,sell
+14047,Runecloth,Cloth,sell
+7910,Star Ruby,Gem,sell
+13468,Black Lotus,Herb,watch
+13463,Dreamfoil,Herb,watch
+13464,Golden Sansam,Herb,watch
+13465,Mountain Silversage,Herb,watch
+13466,Plaguebloom,Herb,watch
+13467,Icecap,Herb,watch
+8846,Gromsblood,Herb,watch
+8838,Sungrass,Herb,watch
+4625,Firebloom,Herb,watch
+3821,Goldthorn,Herb,watch
+13510,Flask of the Titans,Potion,watch
+13512,Flask of Supreme Power,Potion,watch
+13511,Flask of Distilled Wisdom,Potion,watch
+274273,Flask of Natural Accuracy,Potion,watch
+274274,Flask of Natural Aggression,Potion,watch
+274275,Flask of Natural Precision,Potion,watch
+274276,Flask of Natural Swiftness,Potion,watch
+13446,Major Healing Potion,Potion,watch
+13444,Major Mana Potion,Potion,watch
+13457,Greater Fire Protection Potion,Potion,watch
+6049,Fire Protection Potion,Potion,watch
+13452,Elixir of the Mongoose,Potion,watch
+13454,Greater Arcane Elixir,Potion,watch
+5634,Free Action Potion,Potion,watch
+13931,Nightfin Soup,Consumable,watch
+13928,Grilled Squid,Consumable,watch
+20452,Smoked Desert Dumplings,Consumable,watch
+250068,Savory Turtle Stew,Consumable,watch
+250072,Swiftstrike Steak,Consumable,watch
+6371,Fire Oil,Reagent,watch
+4402,Small Flame Sac,Reagent,watch
+7068,Elemental Fire,Reagent,watch
+7077,Heart of Fire,Reagent,watch
+7078,Essence of Fire,Reagent,watch
+7067,Elemental Earth,Reagent,watch
+12363,Arcane Crystal,Reagent,watch
+12810,Enchanted Leather,Reagent,watch
+12360,Arcanite Bar,Bar,watch
+14342,Mooncloth,Cloth,watch
+14256,Felcloth,Cloth,watch
+274030,Malleable Essence of Nature,Enchanting,watch
+13759,Raw Nightfin Snapper,Fish,watch
+13755,Raw Winter Squid,Fish,watch
