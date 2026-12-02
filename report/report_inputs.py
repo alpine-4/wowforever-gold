@@ -55,10 +55,14 @@ def read_csv(path):
 
 def read_settings(path):
     vals = {s[1]: s[3] for s in bw.SETTINGS if s[0] == "input"}
-    overrides, source = {}, "defaults (live workbook not found)"
+    overrides, source, tables = {}, "defaults (live workbook not found)", {}
     if path and Path(path).exists():
         from openpyxl import load_workbook
         wb = load_workbook(path, data_only=False)
+        for nm in bw.PLANNER_TABLE_NAMES:  # the Planner tab's speed tables (blue cells)
+            cells = bw._named_cells(wb, nm)
+            if cells:
+                tables[nm] = [c.value for c in cells]
         for nm in list(vals):
             dn = wb.defined_names.get(nm)
             if dn is None:
@@ -75,7 +79,7 @@ def read_settings(path):
                     overrides[int(iid)] = float(ov)
         saved = datetime.fromtimestamp(Path(path).stat().st_mtime)
         source = f"live workbook, last saved {saved:%a %b %d %I:%M %p}"
-    return vals, overrides, source
+    return vals, overrides, source, tables
 
 
 def skill(v):
@@ -200,6 +204,113 @@ def news_summary(research_dir, skip=False):
     return {"checked_at": res["checked_at"], "errors": res["errors"], "recent": recent[:12], "earlier": earlier[:15]}
 
 
+# ---------------------------------------------------------------------- weekend planner
+
+def weekend_planner(S, tables, level, skills, items, routes, yields, crafts, watch, recipes):
+    """Same math as the workbook's Planner tab: is it worth leveling or raising a skill before farming?
+    Values use normal prices (resell_at_s: lowest of the 7-day average, TSM market value and region average sale)."""
+    cut, gap = float(S["AHCut"]), int(S["LevelGap"])
+    runs, pen = float(S["MailRuns"]), float(S["PvPPenalty"])
+    weekend = float(S.get("WeekendHours") or 0)
+    lvl_gold = float(S.get("LevelGoldPerHour") or 0)
+    payback_limit = float(S.get("PaybackLimit") or 0)
+    farm_hours = max(0.5, float(S.get("FarmHours") or 0))
+    t = {k: tables.get(k) for k in bw.PLANNER_TABLE_NAMES}
+    lv = [(int(a), float(b)) for a, b in zip(t["LevelFrom"] or [a for a, _ in bw.LEVEL_RATES],
+                                             t["LevelHours"] or [b for _, b in bw.LEVEL_RATES])
+          if isinstance(a, (int, float)) and isinstance(b, (int, float))]
+    prof = t["SkillProf"] or [p for p, _, _ in bw.SKILL_RATES]
+    rate = dict(zip(prof, t["SkillRate"] or [r for _, r, _ in bw.SKILL_RATES]))
+    earns = dict(zip(prof, t["SkillEarns"] or [e for _, _, e in bw.SKILL_RATES]))
+
+    def normal(iid):
+        return float(items.get(iid, {}).get("resell_at_s") or 0.0)
+
+    def can(y):  # same rule as the Farms tab's Can Gather?
+        need = y["skill"]
+        if not need:
+            return "Yes"
+        mine = skills.get(need)
+        return "Skill?" if mine is None else ("Yes" if mine >= int(y["min_skill"] or 0) else "No")
+
+    rts = []
+    for rt in routes:
+        ys = [y for y in yields if y["route_id"] == rt["route_id"]]
+        now = sum(float(y["per_hour"]) * normal(int(y["item_id"])) * (1 - cut) for y in ys if can(y) != "No")
+        factor = 60 / (60 + runs * 2 * float(rt["mail_min"])) * ((1 - pen) if rt["control"] == "Contested" else 1)
+        rts.append({"name": f"{rt['zone']}: {rt['route']}", "value": now * factor, "now": now, "factor": factor,
+                    "level_needed": int(rt["mob_max"]) + gap, "easy_now": level - int(rt["mob_max"]) >= gap, "yields": ys})
+    easy = [r for r in rts if r["easy_now"]]
+    top_now = max(easy, key=lambda r: r["value"]) if easy else None
+    best_now = max(0.0, top_now["value"]) if top_now else 0.0
+
+    def hours_per_level(from_level):
+        hit = [h for f, h in sorted(lv) if f <= from_level]
+        return hit[-1] if hit else (sorted(lv)[0][1] if lv else 0)
+
+    level_goals, hours, prev = [], 0.0, best_now
+    for k in range(1, bw.PLANNER_LEVELS + 1):
+        L = level + k
+        if L > 60:
+            break
+        hours += hours_per_level(L - 1)
+        cands = [r for r in rts if r["level_needed"] <= L]
+        top = max(cands, key=lambda r: r["value"]) if cands else None
+        value = top["value"] if top else 0.0
+        gain = max(0.0, value - best_now)
+        payback = hours * max(0.0, best_now - lvl_gold) / gain if gain > 0.5 else None
+        verdict = ("No new farm" if value <= prev + 0.5 else "Not better than now" if gain <= 0.5
+                   else "More than a weekend" if hours > weekend else "Slow payback" if (payback or 0) > payback_limit
+                   else "Fits a weekend")
+        level_goals.append({"goal": f"Level {L}", "level": L, "hours": r2(hours, 1), "best_farm": top["name"] if value > 0 else "",
+                            "value_s_per_hour": r2(value), "gain_s_per_hour": r2(gain), "payback_hours": r2(payback, 1),
+                            "verdict": verdict})
+        prev = value
+
+    skill_goals, prev_prof, prev_gain, prev_goal = [], None, 0.0, ""
+    for p, thr, opens in bw.planner_skill_goals(yields, recipes, watch, routes):
+        if p != prev_prof:
+            prev_prof, prev_gain, prev_goal = p, 0.0, ""
+        your = skills.get(p)
+        g = {"goal": f"{p} {thr}", "profession": p, "skill": thr, "opens": opens, "your_skill": your}
+        if your is None:
+            skill_goals.append(dict(g, verdict="Set skill on Settings"))
+            continue
+        points = max(0, thr - your)
+        hrs = points / float(rate.get(p) or 1)
+        if points == 0:
+            skill_goals.append(dict(g, points=0, hours=0, gain_s_per_hour=0, verdict="Have it"))
+            prev_gain, prev_goal = 0.0, g["goal"]
+            continue
+        best_after = -1.0
+        for r in easy:
+            up = sum(float(y["per_hour"]) * normal(int(y["item_id"])) * (1 - cut) for y in r["yields"]
+                     if y["skill"] == p and y["min_skill"] and your < int(y["min_skill"]) <= thr)
+            best_after = max(best_after, (r["now"] + up) * r["factor"])
+        farm_gain = max(0.0, best_after - best_now)
+        craft_day = sum(max(c["profit_per_day_if_buying_s"] or 0, 0) for c in crafts
+                        if c["profession"] == p and your < c["skill"] <= thr)
+        gain = farm_gain + craft_day / farm_hours
+        cost = 0.0 if earns.get(p) == "Yes" else best_now
+        payback = hrs * cost / gain if gain > 0.5 else None
+        # gains add up as the threshold rises: a goal that adds nothing over the one before it says so
+        verdict = ("No gain yet" if gain <= 0.5 else f"Same as {prev_goal}" if gain <= prev_gain + 0.5
+                   else "More than a weekend" if hrs > weekend else "Slow payback" if (payback or 0) > payback_limit
+                   else "Fits a weekend")
+        skill_goals.append(dict(g, points=points, hours=r2(hrs, 1), farm_gain_s_per_hour=r2(farm_gain),
+                                craft_profit_per_day_s=r2(craft_day), gain_s_per_hour=r2(gain),
+                                payback_hours=r2(payback, 1), verdict=verdict))
+        prev_gain, prev_goal = gain, g["goal"]
+    fits = sorted((g for g in level_goals + skill_goals if g["verdict"] == "Fits a weekend"),
+                  key=lambda g: -(g["gain_s_per_hour"] or 0))
+    return {"weekend_hours": weekend, "leveling_gold_per_hour_s": lvl_gold, "payback_limit_hours": payback_limit,
+            "best_farm_now": {"route": top_now["name"] if top_now and best_now > 0 else None, "value_s_per_hour": r2(best_now)},
+            "speeds": {"hours_per_level_from": {f: h for f, h in sorted(lv)},
+                       "skill_points_per_hour": {p: rate.get(p) for p in prof},
+                       "earns_while_raising": {p: earns.get(p) for p in prof}},
+            "fits_a_weekend": fits, "level_goals": level_goals, "skill_goals": skill_goals}
+
+
 # ---------------------------------------------------------------------- brief.md
 
 def _s(v):
@@ -308,6 +419,41 @@ def render_brief(o):
     L += [f"- {f['zone']}: {f['route']}: Easy at level {f['level_needed_for_easy']} (mobs {f['mob_levels']}, {f['control']}), "
           f"{_s(f['after_mail_runs_s_per_hour'])}/h after mail runs" for f in o["farms_next_to_open"]] + [""]
 
+    pl = o.get("planner")
+    if pl:
+        bn = pl["best_farm_now"]
+        sp = pl["speeds"]
+        L += ["## Weekend planner (Planner tab: is it worth leveling or raising a skill first?)",
+              f"- Weekend: {pl['weekend_hours']:g} hours. Best Easy farm now at normal prices: "
+              f"{bn['route'] or 'none'}{', ' + _s(bn['value_s_per_hour']) + '/h' if bn['route'] else ''}. "
+              "Normal prices = lowest of the 7-day average, TSM market value and region average sale.",
+              "- His speeds (his own rough guesses on the Planner tab, not measured): hours per level from level "
+              + ", ".join(f"{f}: {h:g}" for f, h in sp["hours_per_level_from"].items())
+              + "; skill points per hour " + ", ".join(f"{p} {r:g}" + (" (raised while gathering)" if sp["earns_while_raising"].get(p) == "Yes" else "")
+                                                       for p, r in sp["skill_points_per_hour"].items() if r)
+              + f". Leveling earns about {pl['leveling_gold_per_hour_s']:g} s/h; a goal must pay back within "
+              f"{pl['payback_limit_hours']:g} hours of play."]
+        if pl["fits_a_weekend"]:
+            L += ["", "Goals that fit a weekend, best gain first:"]
+            L += _table(["Goal", "Hours", "Gain (s/h)", "Payback (h)", "What it opens"],
+                        [[g["goal"], g["hours"], _s(g["gain_s_per_hour"]), g.get("payback_hours"),
+                          g.get("best_farm") or g.get("opens", "")] for g in pl["fits_a_weekend"]])
+        else:
+            L += ["- Nothing that fits a weekend pays off right now."]
+        rows = [g for g in pl["level_goals"] if g["verdict"] not in ("No new farm",)]
+        if rows:
+            L += ["", "Level goals (levels that open a better farm):"]
+            L += _table(["Level", "Hours", "Best farm then", "Value (s/h)", "Gain (s/h)", "Payback (h)", "Verdict"],
+                        [[g["level"], g["hours"], g["best_farm"], _s(g["value_s_per_hour"]), _s(g["gain_s_per_hour"]),
+                          g["payback_hours"], g["verdict"]] for g in rows])
+        rows = [g for g in pl["skill_goals"] if g["verdict"] != "Have it" and not g["verdict"].startswith("Same as")]
+        if rows:
+            L += ["", "Skill goals not reached yet:"]
+            L += _table(["Goal", "Points", "Hours", "Gain (s/h)", "Payback (h)", "Verdict", "What it opens"],
+                        [[g["goal"], g.get("points", ""), g.get("hours", ""), _s(g.get("gain_s_per_hour")),
+                          g.get("payback_hours"), g["verdict"], g["opens"]] for g in rows])
+        L.append("")
+
     r = o["research"]
     L += ["## Weekly research notes"]
     if r.get("available"):
@@ -376,7 +522,7 @@ def main():
         old_draft.replace(out_dir / "draft.prev.json")
         print("moved the previous draft.json to draft.prev.json")
 
-    S, overrides, settings_source = read_settings(args.workbook)
+    S, overrides, settings_source, tables = read_settings(args.workbook)
     cut = float(S["AHCut"])
     share = float(S["AHShare"]) * float(S["YourShare"])
     level = int(S["CharLevel"] or 1)
@@ -578,6 +724,8 @@ def main():
         "farms_ranked": ranked, "farms_next_to_open": soon[:4], "farms_all": farms,
         "items": list(items.values()),
     }
+    out["planner"] = weekend_planner(S, tables, level, skills, items, read_csv(ROOT / "workbook" / "farms.csv"), yields,
+                                     crafts, watch, read_csv(ROOT / "workbook" / "recipes.csv"))
     out["market"] = market_summary(data_dir)
     out["research"] = research_summary(research_dir, items, latest_realm_prices(data_dir, cfg["auction_house"]))
     out["news"] = news_summary(research_dir, skip=args.no_news)

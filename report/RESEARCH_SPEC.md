@@ -118,7 +118,9 @@ Sections in this order:
 3. `## Coming up` (dated events and what they should do to prices)
 4. `## Plays for you now`
 5. `## Small bets worth considering` (with buy-by, sell-into and give-up rules; none is fine)
-6. `## Worth leveling toward` (weekend-sized goals only; none is fine)
+6. `## Worth leveling toward` (weekend-sized goals only; none is fine). Start from the brief's "Weekend
+   planner" (his speeds, hours, gain and payback per goal). Say if what you find about WoW Forever leveling
+   or skill-up speed suggests his speed settings are far off, and by how much.
 7. `## Watch out`
 
 Don't write a sources list or a price table: the script adds both.

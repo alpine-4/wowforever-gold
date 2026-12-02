@@ -126,8 +126,8 @@ S region_sale_rate, T region_sold_per_day, U ah, V snapshot_utc.
 
 ## Workbook (built by workbook/build_workbook.py)
 
-Tabs: Start Here, Game Plan, Prices, Market, BoE Sniper, Disenchant, Crafting, Farms, Trends,
-Timing, DE Table, Settings, Data, Report Data, plus hidden Market Data, Movers Data and Daily Data.
+Tabs: Start Here, Game Plan, Prices, Market, BoE Sniper, Disenchant, Crafting, Farms, Planner,
+Trends, Timing, DE Table, Settings, Data, Report Data, plus hidden Market Data, Movers Data and Daily Data.
 - Game Plan: B2 says when the AI report was written and turns into a red "OLD REPORT" warning when
   it's over 26 hours old (`generated` is `YYYY-MM-DD HH:MM` text; older reports' text dates fall
   back via IFERROR); B4 is a one-line market pulse from the Market tab; K5 links to the weekly
@@ -135,6 +135,22 @@ Timing, DE Table, Settings, Data, Report Data, plus hidden Market Data, Movers D
   formulas over Report Data), live picks ranked by profit per day (buy now, post now, best crafts,
   best farms; LARGE over hidden score columns Prices!U:V, Crafting!Z, Farms!T), and an on-demand
   area with a prompt for Claude in Excel.
+- Planner (weekend planner, built Dec 2): is it worth leveling or raising a skill before farming?
+  Everything is valued at NORMAL prices (`PriceNormal` = Prices!W, Resell At: lowest of 7-day avg,
+  TSM market value, region avg sale) so a spike can't make a goal look good. Hidden helpers: Farms
+  U:Y (routes: normal value/h now, mail x PvP factor, level for Easy, normal value if Easy, normal
+  value now or -1; yields U:W: normal price, value/h if gatherable, value/h now) and Crafting AA
+  (profit per day buying mats). Blue speed tables (LevelFrom/LevelHours, SkillProf/SkillRate/
+  SkillEarns; carried over on rebuild by name). Level goals: next 12 levels, hours from the speed
+  table, best Easy route then (MAXIFS on level for Easy), gain vs now, payback = hours x (best now -
+  LevelGoldPerHour) / gain. Skill goals: every threshold > 1 in farm_yields.csv and recipes.csv
+  (`planner_skill_goals`), gain = best Easy route after the unlock (hidden matrix AA.. per route) +
+  newly unlocked recipes' profit/day / FarmHours; payback 0 when the skill is raised while gathering
+  (SkillEarns = Yes). Gains add up as the threshold rises, so a goal adding nothing over the one
+  below says "Same as ...". Verdicts: Fits a weekend (hours <= WeekendHours and payback <=
+  PaybackLimit), More than a weekend, Slow payback, No new farm, No gain yet, Have it. Hidden T:Y =
+  one line per goal for Game Plan's "Weekend goals" block. `report_inputs.py` `weekend_planner()`
+  mirrors the formulas for brief.md (Dec 2: same numbers as Excel within rounding).
 - Market: latest gauges per group (with a day and a week before), a 30-day chart of the group
   picked in B4 (hidden helpers X:Z; `#N/A` gaps by design), and the top 15 risers and fallers
   (MATCH row in hidden X). Prices!Y = the watchlist `use`.
@@ -164,10 +180,13 @@ Timing, DE Table, Settings, Data, Report Data, plus hidden Market Data, Movers D
 - Named ranges: inputs CharLevel, NetGold, SkillMining, SkillBlacksmithing, SkillEnchanting,
   SkillFishing, SkillCooking, PriceBasis, AHCut, SalvagerOn, SalvagerChance, DEsPerSalvager,
   TargetMargin, SignalThreshold, MinObs, FlipMargin, MaxShareGold, MinProfitPerDay, MinSaleRate, MinSoldPerDay,
-  AHShare, YourShare, LevelGap, FarmHours, MailRuns, PvPPenalty; calcs BasisNum,
+  AHShare, YourShare, LevelGap, FarmHours, MailRuns, PvPPenalty, WeekendHours, LevelGoldPerHour,
+  PaybackLimit; calcs BasisNum,
   SalvagerPlacement, SalvagerCostPerDE, SalvagerCheck, GoldS, MaxBuyOne, SalesShare, GreyLevel,
   EasyMobMax, LatestSnap, DataRows, DataMode, MarketLatest; lists BasisOptions, YesNo, DETypes,
-  MarketGroups; tables PriceIDs,
+  MarketGroups; planner PlanBestNow, PriceNormal, FarmZone, FarmRoute, FarmLevelNeeded,
+  FarmNormalIfEasy, FarmNormalNow, YieldRoute, YieldSkill, YieldMin, YieldNormalAll, CraftProf,
+  CraftSkill, CraftGainDay, LevelFrom, LevelHours, SkillProf, SkillRate, SkillEarns; tables PriceIDs,
   PriceNames, PriceUsed, SoldPerDay, DEMatID, DEMatValue, DE_Type, DE_Req, DE_Chance, DE_Salv,
   DE_Val, DE_EV. `report_inputs.py` and the carry-over read Settings by these names.
 - A blank skill cell means "not set": formulas test `SkillX=""` before comparing (a bare
@@ -180,6 +199,11 @@ Timing, DE Table, Settings, Data, Report Data, plus hidden Market Data, Movers D
   Dec 1 check (132 items, Market tab): 0 errors. Dec 2 check (Daily Data, Trends monthly view):
   0 errors. AppleScript variable names `rd`, `st` and `l` misbehave in Excel's dictionary; read a
   row into a variable before passing it to a handler.
+- `check_formulas()` stops a build when any formula has unbalanced parentheses: one bad formula
+  (Dec 2, the Planner's skill verdicts) made Excel open the file with a "We found a problem with some
+  content" repair prompt, which blocks AppleScript, and this Mac mini's screen is usually locked so
+  nobody can click it. If Excel gets stuck on a dialog with only test files open, `kill -TERM` its
+  process (AppleScript `quit` is cancelled by the dialog).
 - After a Claude app update (Dec 2, 5:54 AM), macOS held a privacy prompt for access to Excel's
   container (`~/Library/Containers/com.microsoft.Excel`), and anything touching that folder hung
   (0% CPU) until it was answered. Build test workbooks in the scratchpad first, and wrap container
@@ -324,10 +348,8 @@ backfill a new watchlist item for all of history.
 5. Small event bets (agreed Dec 1, not built): an `EventBetShare` setting (e.g. 10% of gold) and a
    sell-by date per researched event; a candidate needs a dated event, a price not already spiked
    against its baseline, fast sales, and the cap. First test case: the Dec 9 raids.
-6. Weekend-sized planning (agreed Dec 1, not built): a weekend-hours setting plus editable
-   hours-per-level and skill-ups-per-hour; for each unlock (a level that makes a route Easy, a
-   Mining/Fishing/Cooking threshold) hours to reach it, gain per hour after, payback, and only if
-   the opportunity should still be there. The weekly research already writes `planning` notes.
+6. Weekend planner: built Dec 2 (the Planner tab; see Workbook). Next steps could be time-to-level
+   measured from his /played instead of guesses, and skill-up speeds that vary by skill band.
 7. Item metadata (idea 3) could come from ForeverDB's API (`foreverdb.net/api/v1`, free key after a
    Battle.net sign-in and manual approval, 5,000 requests/day, credit required); its item pages
    show quality, required level, slot and binding.

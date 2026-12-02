@@ -199,6 +199,16 @@ SETTINGS = [
     ("input", "PvPPenalty", "Ranking penalty for contested zones", 0.25, PCT_PLAIN,
      "Contested zones stay on the list with a PvP flag. This lowers their rank so Alliance zones win when "
      "the value is close."),
+    ("section", "Weekend planner"),
+    ("input", "WeekendHours", "Hours you can play in a weekend", 8, "0.0",
+     "The Planner tab marks a level or skill goal 'Fits a weekend' when your speeds there say you can reach it in "
+     "this many hours."),
+    ("input", "LevelGoldPerHour", "Gold you make per hour while leveling (s)", 80, SILVER,
+     "Quest rewards, vendor loot and greens while you level. The Planner subtracts it from the farming you skip, "
+     "so leveling costs less the more you make. Rough guess: check yours after a session."),
+    ("input", "PaybackLimit", "Longest payback worth it (hours of play)", 20, "0",
+     "A goal only counts as worth it when its extra gold pays back the hours it takes within this many hours of "
+     "play. Longer ones show 'Slow payback'."),
     ("section", "About this file"),
     ("info", "ah"), ("info", "tz"), ("info", "url"), ("info", "report"), ("info", "live"),
     ("section", "Calculated"),
@@ -224,6 +234,47 @@ SETTINGS = [
     ("calc", "DataMode", "Data mode", '=IF(COUNTIF(Data!$U:$U,"*DEMO*")>0,"DEMO","LIVE")', None, ""),
 ]
 SETTINGS_INPUT_NAMES = [s[1] for s in SETTINGS if s[0] == "input"]
+
+# Weekend planner defaults (Planner tab, blue cells; rough guesses Stephen edits from his own /played)
+LEVEL_RATES = [(20, 1.5), (30, 2.0), (35, 2.25), (40, 2.5), (45, 3.0), (50, 3.5), (55, 4.0)]  # (from level, hours/level)
+SKILL_RATES = [("Mining", 15, "Yes"), ("Fishing", 10, "Yes"), ("Cooking", 40, "No"), ("Blacksmithing", 25, "No"),
+               ("Enchanting", 20, "No")]  # (profession, skill points per hour, earns while raising it?)
+PLANNER_PROFS = [p for p, _, _ in SKILL_RATES]
+PLANNER_LEVELS = 12
+PLANNER_TABLE_NAMES = ["LevelFrom", "LevelHours", "SkillProf", "SkillRate", "SkillEarns"]
+
+
+def planner_skill_goals(yields, recipes, watch, routes):
+    """[(profession, skill, what it opens)] for every skill threshold above 1 in farm_yields.csv and recipes.csv.
+    Shared by the Planner tab and report_inputs.py, so both list the same goals."""
+    zone = {r["route_id"]: r["zone"] for r in routes}
+    goals = {}
+    for y in yields:
+        if y.get("skill") and y.get("min_skill") and int(y["min_skill"]) > 1:
+            g = goals.setdefault((y["skill"], int(y["min_skill"])), {"items": [], "zones": [], "recipes": []})
+            nm = watch.get(int(y["item_id"]), (str(y["item_id"]), ""))[0]
+            if nm not in g["items"]:
+                g["items"].append(nm)
+            z = zone.get(y["route_id"], y["route_id"])
+            if z not in g["zones"]:
+                g["zones"].append(z)
+    for rec in recipes:
+        if int(rec["skill"]) > 1:
+            goals.setdefault((rec["profession"], int(rec["skill"])), {"items": [], "zones": [], "recipes": []})[
+                "recipes"].append(rec["recipe"])
+    out = []
+    for prof, thr in sorted(goals, key=lambda k: (PLANNER_PROFS.index(k[0]) if k[0] in PLANNER_PROFS else 99, k[1])):
+        if prof not in PLANNER_PROFS:
+            continue
+        g = goals[(prof, thr)]
+        parts = []
+        if g["items"]:
+            zs = g["zones"]
+            parts.append(", ".join(g["items"]) + " (" + ", ".join(zs[:3]) + (f" +{len(zs) - 3} more" if len(zs) > 3 else "") + ")")
+        if g["recipes"]:
+            parts.append(", ".join(g["recipes"]))
+        out.append((prof, thr, "; ".join(parts)))
+    return out
 
 
 def hdr(ws, row, col, labels, widths=None, height=30):
@@ -741,6 +792,7 @@ def build_prices(wb, watch, uses=None):
     name(wb, "PriceNames", "Prices!$B$5:$B$200")
     name(wb, "PriceUsed", "Prices!$K$5:$K$200")
     name(wb, "SoldPerDay", "Prices!$I$5:$I$200")
+    name(wb, "PriceNormal", "Prices!$W$5:$W$200")  # Resell At: lowest of 7-day avg, TSM market, region avg sale
     ws.sheet_properties.tabColor = GOLD
     return ws, r0, last
 
@@ -1067,7 +1119,35 @@ def build_farms(wb, routes, yields, watch):
         ws.cell(row=r, column=13).font = F_BOLD
         for col in (1, 4, 5, 7, 8, 9):
             ws.cell(row=r, column=col).alignment = Alignment(horizontal="center")
-    for col in ("Q", "R", "S", "T"):
+    # Planner helpers (hidden U:Y): the same routes valued at normal prices (Prices!W, Resell At), so a price spike
+    # can't make a route look better than it will be by the time you can farm it
+    YU, YV, YW = (f"${c}${y0}:${c}${y_last}" for c in "UVW")
+    for i in range(len(routes)):
+        r = r0 + i
+        ws.cell(row=r, column=21, value=f"=SUMIFS({YW},{YA},$Q{r})").number_format = SILVER
+        ws.cell(row=r, column=22, value=f'=60/(60+MailRuns*2*$G{r})*IF($E{r}="Contested",1-PvPPenalty,1)').number_format = "0.000"
+        ws.cell(row=r, column=23, value=f"=$S{r}+LevelGap")
+        ws.cell(row=r, column=24, value=f"=$U{r}*$V{r}+ROW()/10^9").number_format = SILVER
+        ws.cell(row=r, column=25, value=f'=IF($I{r}="Easy",$X{r},-1)').number_format = SILVER
+    for k in range(y_last - y0 + 1):
+        y = y0 + k
+        ws.cell(row=y, column=21, value=f'=IF($D{y}="",0,N(IFERROR(INDEX(PriceNormal,MATCH($D{y},PriceIDs,0)),0)))').number_format = SILVER
+        ws.cell(row=y, column=22, value=f'=IF($D{y}="",0,N($E{y})*$U{y}*(1-AHCut))').number_format = SILVER
+        ws.cell(row=y, column=23, value=f'=IF($I{y}="No",0,$V{y})').number_format = SILVER
+    ws.cell(row=r0 - 1, column=21, value="Normal value/h")
+    ws.cell(row=r0 - 1, column=22, value="Mail x PvP factor")
+    ws.cell(row=r0 - 1, column=23, value="Level for Easy")
+    ws.cell(row=r0 - 1, column=24, value="Normal ranking if Easy")
+    ws.cell(row=r0 - 1, column=25, value="Normal ranking now")
+    ws.cell(row=y_hdr, column=21, value="Normal price")
+    ws.cell(row=y_hdr, column=22, value="Normal value/h if gatherable")
+    ws.cell(row=y_hdr, column=23, value="Normal value/h now")
+    for nm_, col in (("FarmZone", "B"), ("FarmRoute", "C"), ("FarmLevelNeeded", "W"), ("FarmNormalIfEasy", "X"),
+                     ("FarmNormalNow", "Y")):
+        name(wb, nm_, f"Farms!${col}${r0}:${col}${last}")
+    for nm_, col in (("YieldRoute", "A"), ("YieldSkill", "F"), ("YieldMin", "G"), ("YieldNormalAll", "V")):
+        name(wb, nm_, f"Farms!${col}${y0}:${col}${y_last}")
+    for col in ("Q", "R", "S", "T", "U", "V", "W", "X", "Y"):
         ws.column_dimensions[col].hidden = True
     verdict_colors(ws, f"I{r0}:I{last}", (("Easy", FILL_GREEN), ("Risky", FILL_YELLOW), ("Too high", FILL_RED)))
     verdict_colors(ws, f"E{r0}:E{last}", (("Contested", FILL_ORANGE),))
@@ -1184,7 +1264,12 @@ def build_crafting(wb, recipes):
     verdict_colors(ws, f"S{r0}:S{last}", (("Craft it", FILL_GREEN), ("Sell raw", FILL_ORANGE), ("About even", FILL_YELLOW)))
     verdict_colors(ws, f"T{r0}:T{last}", (("Profit", FILL_GREEN), ("Loss", FILL_ORANGE), ("About even", FILL_YELLOW)))
     verdict_colors(ws, f"V{r0}:V{last}", (("Yes", FILL_GREEN), ("Set skill", FILL_YELLOW)))
-    ws.column_dimensions["Z"].hidden = True
+    for r in range(r0, last + 1):  # Planner helper (hidden AA): profit per day buying mats, never blank
+        ws.cell(row=r, column=27, value=f'=IF($D{r}="",0,MAX(N($X{r}),0))').number_format = SILVER
+    for nm_, col in (("CraftProf", "A"), ("CraftSkill", "C"), ("CraftGainDay", "AA")):
+        name(wb, nm_, f"Crafting!${col}${r0}:${col}${last}")
+    for col in ("Z", "AA"):
+        ws.column_dimensions[col].hidden = True
     ws.cell(row=last + 2, column=1,
             value="Recipes and skill levels are Classic values; check reagents in-game. Blank rows at the bottom are for "
                   "your own recipes (item IDs must be on the Prices tab). Within 3% either way = About even.").font = F_GREY
@@ -1194,6 +1279,136 @@ def build_crafting(wb, recipes):
     ws.freeze_panes = "C5"
     ws.sheet_properties.tabColor = "10B981"
     return ws, r0, last, len(recipes)
+
+
+def build_planner(wb, farms, goals):
+    """Weekend planner: is it worth leveling or raising a skill before you farm?
+    farms = (first, last) route rows on Farms; goals = planner_skill_goals(...).
+    Returns (ws, first, last) rows of the goal tables; hidden T:Y hold one line per goal for Game Plan
+    (T score, U goal, V hours, W gain s/h, X payback h, Y what it opens). report_inputs.py mirrors these formulas."""
+    f0, f1 = farms
+    ws = wb.create_sheet("Planner")
+    ws.sheet_properties.tabColor = "0EA5E9"
+    title(ws, "Weekend planner",
+          "Is it worth leveling or raising a skill before you farm? Hours come from your speeds below (blue cells: rough "
+          "guesses, so edit them). Values use normal prices (the lowest of the 7-day average, TSM market value and region "
+          "average sale), so a price spike can't make a goal look better than it will be when you get there.")
+    ws.merge_cells("A2:J2")
+    ws["A2"].alignment = WRAP
+    ws.row_dimensions[2].height = 42
+    ws["Y3"] = "=MAX(0,MAX(FarmNormalNow))"
+    name(wb, "PlanBestNow", "Planner!$Y$3")
+    best = "MATCH(MAX(FarmNormalNow),FarmNormalNow,0)"
+    ws["X3"] = f'=IFERROR(INDEX(FarmZone,{best})&": "&INDEX(FarmRoute,{best}),"")'
+    ws["A3"] = ('="Now: level "&CharLevel&". Best Easy farm at normal prices: "&IF(PlanBestNow>0,$X$3&", "&'
+                'TEXT(PlanBestNow,"0.0")&" s/h","none")&". Weekend: "&IF(WeekendHours=INT(WeekendHours),'
+                'TEXT(WeekendHours,"0"),TEXT(WeekendHours,"0.0"))&" hours. Leveling earns about "'
+                '&TEXT(LevelGoldPerHour,"0")&" s/h (Settings)."')
+    ws["A3"].font = F_BOLD
+    ws.merge_cells("A3:J3")
+
+    section(ws, "A5", "Your speeds (rough guesses: time your next level with /played and put your own numbers here)")
+    hdr(ws, 6, 1, ["Levels From", "Hours per Level"], height=30)
+    hdr(ws, 6, 4, ["Profession", "Skill Points per Hour", "Earns While Raising It?"], height=30)
+    for i, (lv, hrs) in enumerate(LEVEL_RATES):
+        as_input(ws.cell(row=7 + i, column=1, value=lv), "0")
+        as_input(ws.cell(row=7 + i, column=2, value=hrs), "0.00")
+    dv_yes = DataValidation(type="list", formula1="=YesNo", allow_blank=False)
+    ws.add_data_validation(dv_yes)
+    for i, (prof, rate, earns) in enumerate(SKILL_RATES):
+        ws.cell(row=7 + i, column=4, value=prof).font = F_BOLD
+        as_input(ws.cell(row=7 + i, column=5, value=rate), "0")
+        as_input(ws.cell(row=7 + i, column=6, value=earns))
+        dv_yes.add(f"F{7 + i}")
+    l_last, s_last = 7 + len(LEVEL_RATES) - 1, 7 + len(SKILL_RATES) - 1
+    for nm_, ref in (("LevelFrom", f"$A$7:$A${l_last}"), ("LevelHours", f"$B$7:$B${l_last}"),
+                     ("SkillProf", f"$D$7:$D${s_last}"), ("SkillRate", f"$E$7:$E${s_last}"),
+                     ("SkillEarns", f"$F$7:$F${s_last}")):
+        name(wb, nm_, f"Planner!{ref}")
+    ws.cell(row=s_last + 1, column=4, value="Earns = Yes: you raise it while gathering, so it costs no farming time. No: "
+                                            "the hours come out of your farming.").font = F_GREY
+
+    def unified(r, label, hours, gain, payback, opens, verdict):
+        ws.cell(row=r, column=20, value=f'=IF({verdict}="Fits a weekend",N({gain})+ROW()/10^9,-1)')
+        ws.cell(row=r, column=21, value=f'=IF({verdict}="","",{label})')
+        for col, ref in ((22, hours), (23, gain), (24, payback), (25, opens)):
+            ws.cell(row=r, column=col, value=f"={ref}")
+
+    a0 = max(l_last, s_last) + 3
+    section(ws, f"A{a0}", "Level goals: does leveling first get you a better farm?")
+    hdr(ws, a0 + 1, 1, ["Level", "Hours from Now", "Fits a Weekend?", "Best Easy Farm at That Level", "Its Value (s/h)",
+                        "Gain vs Now (s/h)", "Payback (h farming)", "Verdict"], height=32)
+    lv0 = a0 + 2
+    for k in range(1, PLANNER_LEVELS + 1):
+        r = lv0 + k - 1
+        rate = "IFERROR(INDEX(LevelHours,MATCH($A{r}-1,LevelFrom,1)),INDEX(LevelHours,1))".format(r=r)
+        prev_h = "0" if k == 1 else f"$B{r - 1}"
+        ws.cell(row=r, column=1, value=f'=IF(CharLevel+{k}>60,"",CharLevel+{k})').font = F_BOLD
+        ws.cell(row=r, column=2, value=f'=IF($A{r}="","",{prev_h}+{rate})').number_format = "0.0"
+        ws.cell(row=r, column=3, value=f'=IF($A{r}="","",IF($B{r}<=WeekendHours,"Yes","No"))')
+        ws.cell(row=r, column=5, value=f'=IF($A{r}="","",_xlfn.MAXIFS(FarmNormalIfEasy,FarmLevelNeeded,"<="&$A{r}))').number_format = SILVER
+        ws.cell(row=r, column=4, value=(f'=IF(OR($A{r}="",N($E{r})<=0),"",IFERROR(INDEX(FarmZone,MATCH($E{r},FarmNormalIfEasy,0))'
+                                        f'&": "&INDEX(FarmRoute,MATCH($E{r},FarmNormalIfEasy,0)),""))'))
+        ws.cell(row=r, column=6, value=f'=IF($A{r}="","",MAX(0,$E{r}-PlanBestNow))').number_format = SILVER
+        ws.cell(row=r, column=7, value=(f'=IF(OR($A{r}="",N($F{r})<=0.5),"",'
+                                        f'$B{r}*MAX(0,PlanBestNow-LevelGoldPerHour)/$F{r})')).number_format = "0.0"
+        prev = "PlanBestNow" if k == 1 else f"N($E{r - 1})"
+        ws.cell(row=r, column=8, value=(f'=IF($A{r}="","",IF($E{r}<={prev}+0.5,"No new farm",IF($F{r}<=0.5,"Not better than now",'
+                                        f'IF($B{r}>WeekendHours,"More than a weekend",IF(N($G{r})>PaybackLimit,"Slow payback",'
+                                        f'"Fits a weekend")))))')).font = F_BOLD
+        unified(r, f'"Level "&$A{r}', f"$B{r}", f"$F{r}", f"$G{r}", f"$D{r}", f"$H{r}")
+    lv1 = lv0 + PLANNER_LEVELS - 1
+    ws.cell(row=lv1 + 1, column=1, value="Payback = hours of farming the better route takes to make up for the farming you "
+                                         "skip while leveling (minus what leveling itself earns).").font = F_GREY
+
+    b0 = lv1 + 3
+    section(ws, f"A{b0}", "Skill goals: does raising a profession first pay off?")
+    hdr(ws, b0 + 1, 1, ["Profession", "Skill", "What It Opens", "Your Skill", "Points to Go", "Hours", "Fits a Weekend?",
+                        "Gain (s per hour you play)", "Payback (h)", "Verdict"], height=32)
+    sk0 = b0 + 2
+    route_rows = list(range(f0, f1 + 1))
+    m_last = get_column_letter(27 + len(route_rows) - 1)
+    for i, (prof, thr, opens) in enumerate(goals):
+        r = sk0 + i
+        ws.cell(row=r, column=1, value=prof).font = F_BOLD
+        ws.cell(row=r, column=2, value=thr)
+        ws.cell(row=r, column=3, value=opens).alignment = WRAP
+        ws.cell(row=r, column=4, value=f'=IF(Skill{prof}="","",Skill{prof})')
+        ws.cell(row=r, column=5, value=f'=IF($D{r}="","",MAX(0,$B{r}-$D{r}))')
+        ws.cell(row=r, column=6, value=f'=IF($E{r}="","",$E{r}/INDEX(SkillRate,MATCH($A{r},SkillProf,0)))').number_format = "0.0"
+        ws.cell(row=r, column=7, value=f'=IF($F{r}="","",IF($F{r}<=WeekendHours,"Yes","No"))')
+        # hidden AA..: each route's value at normal prices once you have this skill (-1 = not Easy for you now)
+        for j, fr in enumerate(route_rows):
+            ws.cell(row=r, column=27 + j, value=(
+                f'=IF(OR($E{r}="",N($E{r})=0,Farms!$Y${fr}<0),-1,(Farms!$U${fr}+SUMIFS(YieldNormalAll,YieldRoute,'
+                f'Farms!$Q${fr},YieldSkill,$A{r},YieldMin,">"&$D{r},YieldMin,"<="&$B{r}))*Farms!$V${fr})'))
+        ws.cell(row=r, column=19, value=f'=IF($E{r}="","",MAX(0,MAX($AA{r}:${m_last}{r})-PlanBestNow))')  # farm gain
+        ws.cell(row=r, column=18, value=(f'=IF($E{r}="","",SUMPRODUCT((CraftProf=$A{r})*(CraftSkill>$D{r})*'
+                                         f'(CraftSkill<=$B{r})*CraftGainDay))'))  # craft profit per day, buying mats
+        ws.cell(row=r, column=8, value=f'=IF($E{r}="","",N($S{r})+N($R{r})/MAX(0.5,FarmHours))').number_format = SILVER
+        ws.cell(row=r, column=9, value=(f'=IF(OR($E{r}="",N($H{r})<=0.5),"",$F{r}*IF(INDEX(SkillEarns,MATCH($A{r},SkillProf,0))'
+                                        f'="Yes",0,PlanBestNow)/$H{r})')).number_format = "0.0"
+        # gains add up as the threshold rises, so a goal that adds nothing over the one before it says so
+        ws.cell(row=r, column=10, value=(f'=IF($D{r}="","Set skill on Settings",IF($E{r}=0,"Have it",IF(N($H{r})<=0.5,'
+                                         f'"No gain yet",IF(N($H{r})<=IF($A{r - 1}=$A{r},N($H{r - 1}),0)+0.5,"Same as "&$A{r - 1}&" "&'
+                                         f'$B{r - 1},IF($F{r}>WeekendHours,"More than a weekend",IF(N($I{r})>PaybackLimit,'
+                                         f'"Slow payback","Fits a weekend"))))))')).font = F_BOLD
+        unified(r, f'$A{r}&" "&$B{r}', f"$F{r}", f"$H{r}", f"$I{r}", f"$C{r}", f"$J{r}")
+        ws.row_dimensions[r].height = 28
+    sk1 = sk0 + len(goals) - 1
+    ws.cell(row=sk1 + 1, column=1, value="Gain = a better Easy farm (normal prices) plus recipes it unlocks (Crafting tab's "
+                                          "profit per day buying mats, spread over your farming hours per day). Each goal "
+                                          "includes everything below it in the same profession.").font = F_GREY
+    for rng_, col in ((f"H{lv0}:H{lv1}", "H"), (f"J{sk0}:J{sk1}", "J")):
+        verdict_colors(ws, rng_, (("Fits a weekend", FILL_GREEN), ("More than a weekend", FILL_YELLOW),
+                                  ("Set skill on Settings", FILL_ORANGE)))
+    for col, w in zip("ABCDEFGHIJ", [13, 10, 46, 34, 11, 11, 12, 13, 11, 20]):
+        ws.column_dimensions[col].width = w
+    for col in [get_column_letter(c) for c in range(18, 27 + len(route_rows))]:
+        ws.column_dimensions[col].hidden = True
+    ws.freeze_panes = "A4"
+    ws.sheet_view.showGridLines = False
+    return ws, lv0, sk1
 
 
 def build_trends(wb, default_item):
@@ -1466,12 +1681,13 @@ ONDEMAND_PROMPT = (
     "Use = watch are market context: I don't have them to sell). Choose and rank everything by "
     "profit per day (profit per item x how many I can sell per day, from the 'You Can Sell / Day' columns), and for each "
     "item say how fast it sells (region sold per day and sale rate). Leave out anything that sells too slowly to be worth "
-    "my time, and say so when the data is too thin to trust. Farms: only routes marked Easy for my level; name the "
+    "my time, and say so when the data is too thin to trust. Skill-ups: use the Planner tab's goals marked 'Fits a "
+    "weekend'. Farms: only routes marked Easy for my level; name the "
     "mailbox town and flag contested zones. Use only numbers that are in the workbook; never invent prices. Keep each "
     "Why under 230 characters and don't use em dashes.")
 
 
-def build_gameplan(wb, prices, crafting, farms, market=None, local=None):
+def build_gameplan(wb, prices, crafting, farms, market=None, local=None, planner=None):
     """prices/crafting/farms: (first_row, last_row) of each tab's item rows; market: (first, last) group rows
     on the Market tab (first = All traded items)."""
     local = local or {}
@@ -1609,6 +1825,16 @@ def build_gameplan(wb, prices, crafting, farms, market=None, local=None):
                     (7, fidx("G"), "0"), (8, fidx("K"), SILVER), (9, fidx("L"), SILVER), (10, fidx("M"), SILVER),
                     (11, fidx("N"), None), (12, fidx("O"), None)],
                    "No Easy route for your level; lower 'Levels above mobs' on Settings or check the Farms tab.") + 1
+    if planner:
+        a, z = planner
+        prng = lambda c: f"Planner!${c}${a}:${c}${z}"  # noqa: E731
+        pidx = lambda c: f"INDEX({prng(c)},{{P}})"  # noqa: E731
+        r = pick_block(r, "Weekend goals: levels and skills worth reaching first (Planner tab has the details)",
+                       ["#", "Goal", "Hours", "Gain (s/h)", "Payback (h)", "", "", "", "", "What It Opens"],
+                       prng("T"), a, 3,
+                       [(4, pidx("U"), None), (5, pidx("V"), "0.0"), (6, pidx("W"), SILVER), (7, pidx("X"), "0.0"),
+                        (12, pidx("Y"), None)],
+                       "Nothing that fits your weekend pays off right now (see the Planner tab).") + 1
     for col in ("O", "P"):
         ws.column_dimensions[col].hidden = True
 
@@ -1686,6 +1912,9 @@ def build_start(wb, cfg, url, local):
                          "says whether buying mats to craft makes money; Per Day columns add sales speed."),
             ("Farms", "Farming routes ranked for your level and skills: easy routes only, value per hour after mail "
                       "runs, contested zones flagged."),
+            ("Planner", "Is it worth leveling or raising a skill first? Each next level and profession threshold with the "
+                        "hours it takes at your speeds (edit them), the better farm or recipe it opens, the gain per hour "
+                        "at normal prices, the payback, and whether it fits your weekend."),
             ("Trends", "Pick an item: last 30 days, daily and weekly, plus month by month for all history."),
             ("Timing", "Pick an item: weekday by time-of-day heatmap of the price index. Below it, every item's cheapest "
                        "and priciest weekday and 3-hour block."),
@@ -1750,6 +1979,24 @@ def _find_row(ws, test, start=1):
     return None
 
 
+def _named_cells(wb, nm):
+    """Cells of a workbook-level defined name (flattened), or [] if it isn't there."""
+    dn = wb.defined_names.get(nm)
+    if dn is None:
+        return []
+    cells = []
+    for sheet, coord in dn.destinations:
+        if sheet not in wb.sheetnames:
+            continue
+        got = wb[sheet][coord.replace("$", "")]
+        if not isinstance(got, tuple):
+            cells.append(got)
+        else:
+            for row in got:
+                cells.extend(row if isinstance(row, tuple) else [row])
+    return cells
+
+
 def read_inputs(path, recipe_names):
     """Read the blue input cells of an existing workbook so a rebuild keeps them."""
     old = load_workbook(path, data_only=False)
@@ -1812,6 +2059,11 @@ def read_inputs(path, recipe_names):
         out["picks"]["Timing!B4"] = _const(old["Timing"]["B4"].value)
     if "Market" in old.sheetnames:
         out["picks"]["Market!B4"] = _const(old["Market"]["B4"].value)
+    out["tables"] = {}
+    for nm_ in PLANNER_TABLE_NAMES:
+        cells = _named_cells(old, nm_)
+        if cells:
+            out["tables"][nm_] = [_const(c.value) for c in cells]
     if "Game Plan" in old.sheetnames:
         ws = old["Game Plan"]
         s = _find_row(ws, lambda r: str(ws.cell(r, 2).value or "").startswith("On-demand report"))
@@ -1881,7 +2133,33 @@ def apply_inputs(wb, carry, layout):
     for k, vals in enumerate(carry["ondemand"], start=1):
         for c, v in vals.items():
             ws.cell(layout["od_hdr"] + k, c).value = v
+    for nm_, vals in carry.get("tables", {}).items():
+        for c, v in zip(_named_cells(wb, nm_), vals):
+            if v not in (None, ""):
+                c.value = v
+                n += 1
     return n
+
+
+def check_formulas(wb):
+    """Stop the build if any formula has unbalanced parentheses: Excel would open the file with a repair prompt
+    (and the scheduled report can't see that). Text inside quotes is ignored."""
+    import re
+    bad = []
+    for ws in wb.worksheets:
+        for row in ws.iter_rows():
+            for c in row:
+                v = c.value
+                if isinstance(v, str) and v.startswith("="):
+                    depth = 0
+                    for ch in re.sub(r'"[^"]*"', '""', v):
+                        depth += (ch == "(") - (ch == ")")
+                        if depth < 0:
+                            break
+                    if depth != 0:
+                        bad.append(f"{ws.title}!{c.coordinate}")
+    if bad:
+        sys.exit(f"Not written: {len(bad)} formula(s) with unbalanced parentheses, e.g. {', '.join(bad[:5])}")
 
 
 def excel_lock(path):
@@ -1961,9 +2239,10 @@ def main():
     _, flip_row = build_boe(wb, dis_r0, brackets)
     _, c0, c_last, _n = build_crafting(wb, recipes)
     _, f0, f_last, y0, y_last = build_farms(wb, routes, yields, watch)
+    _, pl0, pl1 = build_planner(wb, (f0, f_last), planner_skill_goals(yields, recipes, watch, routes))
     build_trends(wb, "Bronze Bar")
     build_timing(wb, list(range(p0, p_last + 1)), "Copper Ore")
-    _, od_hdr = build_gameplan(wb, (p0, 200), (c0, c_last), (f0, f_last), (m0, m_last), local)
+    _, od_hdr = build_gameplan(wb, (p0, 200), (c0, c_last), (f0, f_last), (m0, m_last), local, (pl0, pl1))
     build_settings(wb, cfg, url, local)
     build_data(wb, history)
     build_report_data(wb, bool(local.get("report_src")))
@@ -1973,7 +2252,7 @@ def main():
                     [8, 7, 5, 8, 32, 12, 7, 10, 10, 9, 9, 9, 8, 10, 16])
     build_csv_table(wb, "Daily Data", "DailyHistory", DAILY_COLUMNS, DAILY_TYPES, daily_rows,
                     [11, 8, 8, 26, 12, 9, 10, 10, 10, 10, 10, 10])
-    order = ["Start Here", "Game Plan", "Prices", "Market", "BoE Sniper", "Disenchant", "Crafting", "Farms", "Trends",
+    order = ["Start Here", "Game Plan", "Prices", "Market", "BoE Sniper", "Disenchant", "Crafting", "Farms", "Planner", "Trends",
              "Timing", "DE Table", "Settings", "Data", "Report Data", "Market Data", "Movers Data", "Daily Data"]
     wb._sheets = [wb[n] for n in order]
     for ws in wb.worksheets:
@@ -1988,6 +2267,7 @@ def main():
     carried = apply_inputs(wb, carry, layout) if carry else 0
     wb.active = 0
     wb.calculation.fullCalcOnLoad = True
+    check_formulas(wb)
 
     tmpdir = Path(tempfile.mkdtemp(prefix="wowgold-build-"))
     tmp = tmpdir / WORKBOOK_NAME

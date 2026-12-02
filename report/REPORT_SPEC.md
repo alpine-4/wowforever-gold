@@ -55,7 +55,7 @@ Row 1 must be a Summary row.
 | Craft | 0-4 | From "Crafts": positive profit per day buying mats that he can make. For his own farmed mats, use the gain per day on farmed mats (e.g. smelt or sell raw). |
 | Disenchant | 1-3 | Max buy prices from the Disenchant table for the levels he'll see most. Point him to the BoE Sniper tab's TSM strings. Mention the Salvager cost per disenchant when it's on. |
 | Farm | 1-3 | Top of "Farms ranked": value per hour after mail runs, the mailbox town, what drops. Flag contested zones and slow sellers. |
-| Skill-ups | 0-3 | From his next unlocks and "Farms that open up next". If skills are blank, ask him to fill them in on Settings. |
+| Skill-ups | 0-3 | From "Weekend planner": goals marked "Fits a weekend", best gain first, each with its hours, gain per hour at normal prices and payback. Say the hours come from his own speed settings on the Planner tab. If none fits, name the nearest bigger goal and how many hours it would take (from the level or skill goal tables). If skills are blank, ask him to fill them in on Settings. |
 | Watch out | 0-3 | Data warnings, thin margins, PvP risk, prices that only moved in one snapshot, stale research notes, news feed problems. |
 
 Aim for 14 to 26 rows in total, and never more than 40.

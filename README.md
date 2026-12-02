@@ -15,7 +15,8 @@ Price history and gold-making calculators for **WoW Forever** (Alliance, PvP rul
   branch. Tabs: Game Plan (daily AI report, market pulse and live picks ranked by profit per
   day), Prices, Market (the whole auction house: price index by group, trend, risers and fallers),
   BoE Sniper (disenchant snipe limits, TSM Sniper strings, flip checker), Disenchant, Crafting,
-  Farms (routes ranked for your level and skills), Trends, Timing, DE Table, Settings.
+  Farms (routes ranked for your level and skills), Planner (is it worth leveling or raising a skill
+  first, sized to a weekend of play), Trends, Timing, DE Table, Settings.
 - **Daily AI report** (`report/`): `report_inputs.py` works out the numbers, checks Blizzard's
   hotfix posts and WoW: Forever news (`news.py`) and writes a short `brief.md`; a scheduled Claude
   task writes the report from it following `REPORT_SPEC.md`, and `publish_report.py` saves it as a
